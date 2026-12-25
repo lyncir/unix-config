@@ -418,7 +418,22 @@ DestroyModuleConfig ConfirmQuit: *
 *ConfirmQuit: Command Quit
 *ConfirmQuit: Button quit "Cancel" ^[
 
-# 桌面菜单：保留内置菜单项，退出前弹窗确认
+# 关机确认：只在点击 Shut Down 后请求关机，失败时保留当前会话
+Style "ConfirmShutdown" PositionPlacement Center, WindowListSkip, Layer 6, FPGrabFocus
+DestroyModuleConfig ConfirmShutdown: *
+*ConfirmShutdown: Title "Shut Down"
+*ConfirmShutdown: Colorset 10
+*ConfirmShutdown: ItemColorset 1
+*ConfirmShutdown: Font "xft:Sans:size=10"
+*ConfirmShutdown: ButtonFont "xft:Sans:size=10:bold"
+*ConfirmShutdown: Line center
+*ConfirmShutdown: Text "Do you really want to shut down?"
+*ConfirmShutdown: Line center
+*ConfirmShutdown: Button quit "Shut Down"
+*ConfirmShutdown: Command Exec loginctl poweroff || xmessage -center "Unable to shut down the computer."
+*ConfirmShutdown: Button quit "Cancel" ^[
+
+# 桌面菜单：保留内置菜单项，在退出下方增加关机
 DestroyMenu MenuFvwmRoot
 AddToMenu MenuFvwmRoot "$[gt.Builtin Menu]" Title
 + "&1. XTerm"                     Exec xterm
@@ -426,3 +441,4 @@ AddToMenu MenuFvwmRoot "$[gt.Builtin Menu]" Title
 + "&3. $[gt.Load Default Config]" LoadDefaultConfig
 + "&4. $[gt.Restart] Fvwm"        Restart
 + "&5. $[gt.Quit] Fvwm"           Module FvwmForm ConfirmQuit
++ "&6. Shut Down"                 Module FvwmForm ConfirmShutdown
