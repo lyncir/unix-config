@@ -141,3 +141,15 @@ export PATH="$PATH:/home/lyncir/.local/bin"
 alias ff="find . -type f -print0 | xargs -0 du -h | sort -rh | head -n 20"
 alias pt="ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%mem | head -20"
 alias fd="du . --max-depth 2 -h | sort -hr | head -n 20"
+
+# bun completions
+[ -s "/home/lyncir/.bun/_bun" ] && source "/home/lyncir/.bun/_bun"
+
+export PATH=/home/lyncir/.tiup/bin:$PATH
+
+# opencode
+export PATH=/home/lyncir/.opencode/bin:$PATH
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/lyncir/.local/bin:$PATH"

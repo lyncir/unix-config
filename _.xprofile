@@ -3,7 +3,7 @@ picom -b
 # 截图工具
 flameshot &
 # 代理工具
-wmsxwda &
+clash-verge &
 
 # 安卓相关
 export JAVA_HOME=/opt/jdk

@@ -44,6 +44,12 @@ set termencoding=utf-8
 set fileencoding=utf-8
 set fileencodings=ucs-bom,utf-8,big5,gb2312,latin1
 
+" 禁用内置json格式化
+" 禁用引号隐藏（还原双引号显示）
+let g:vim_json_conceal = 0 
+let g:vim_json_syntax_conceal = 0
+" 禁用自动代码折叠
+let g:vim_json_syntax_folding = 0
 
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " vim-plug插件管理

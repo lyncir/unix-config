@@ -8,6 +8,9 @@ export QT_IM_MODULE=fcitx
 export GTK_IM_MODULE=fcitx
 export SDL_IM_MODULE=fcitx
 export GLFW_IM_MODULE=ibus
+# QT/GDK 放大
+export QT_SCALE_FACTOR=2
+#export GDK_SCALE=2
 
 eval "$(dbus-launch --sh-syntax --exit-with-session)"
 
