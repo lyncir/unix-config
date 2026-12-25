@@ -401,3 +401,28 @@ AddToFunc   				StartMoved
 
 ####Alt+Tab windowlist####
 Key Tab A M WindowList Root c c CurrentAtEnd, IconifiedAtEnd, ShowScreen
+
+
+# 退出确认：窗口随字体缩放，Esc 取消，只有点击 Quit 才退出
+Style "ConfirmQuit" PositionPlacement Center, WindowListSkip, Layer 6, FPGrabFocus
+DestroyModuleConfig ConfirmQuit: *
+*ConfirmQuit: Title "Quit Fvwm"
+*ConfirmQuit: Colorset 10
+*ConfirmQuit: ItemColorset 1
+*ConfirmQuit: Font "xft:Sans:size=10"
+*ConfirmQuit: ButtonFont "xft:Sans:size=10:bold"
+*ConfirmQuit: Line center
+*ConfirmQuit: Text "Do you really want to quit Fvwm?"
+*ConfirmQuit: Line center
+*ConfirmQuit: Button quit "Quit"
+*ConfirmQuit: Command Quit
+*ConfirmQuit: Button quit "Cancel" ^[
+
+# 桌面菜单：保留内置菜单项，退出前弹窗确认
+DestroyMenu MenuFvwmRoot
+AddToMenu MenuFvwmRoot "$[gt.Builtin Menu]" Title
++ "&1. XTerm"                     Exec xterm
++ "&2. FvwmConsole"               Module FvwmConsole
++ "&3. $[gt.Load Default Config]" LoadDefaultConfig
++ "&4. $[gt.Restart] Fvwm"        Restart
++ "&5. $[gt.Quit] Fvwm"           Module FvwmForm ConfirmQuit
