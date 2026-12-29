@@ -329,20 +329,21 @@ DestroyModuleConfig MainPanel:*
 *MainPanel: (300x1, Swallow DateTime 'Module FvwmScript $[FVWM_USERDIR]/fvwmscripts/DateTime', Frame 0)
 # 空白 10
 *MainPanel: (10x1, Frame 0)
-# 快捷按钮 24
+# 快捷按钮
 *MainPanel: ($[infostore.panel_height]x1, Icon terminal.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec $[infostore.terminal] &', Frame 0)
 *MainPanel: ($[infostore.panel_height]x1, Icon firefox.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec firefox &', Frame 0)
 *MainPanel: ($[infostore.panel_height]x1, Icon libreoffice.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec libreoffice &', Frame 0)
 *MainPanel: ($[infostore.panel_height]x1, Icon keepassx.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec keepassxc &', Frame 0)
 *MainPanel: ($[infostore.panel_height]x1, Icon dbeaver.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec dbeaver &', Frame 0)
 *MainPanel: ($[infostore.panel_height]x1, Icon dingtalk.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec /opt/apps/com.alibabainc.dingtalk/files/Elevator.sh &', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon wechat.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec wechat &', Frame 0)
 *MainPanel: ($[infostore.panel_height]x1, Icon xmind.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec cd /opt/xmind8/XMind_amd64; ./XMind &', Frame 0)
 *MainPanel: ($[infostore.panel_height]x1, Icon ardm.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec /opt/ardm.bin --no-sandbox &', Frame 0)
 *MainPanel: ($[infostore.panel_height]x1, Icon vivaldi.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec vivaldi &', Frame 0)
 *MainPanel: ($[infostore.panel_height]x1, Icon stretchly.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec stretchly &', Frame 0)
 
 # 中间
-*MainPanel: (800x1, Frame 0)
+*MainPanel: (764x1, Frame 0)
 *MainPanel: (150x1, Swallow LoadMeter 'Module FvwmScript $[FVWM_USERDIR]/fvwmscripts/LoadMeter', Frame 0)
 
 # 音乐 
