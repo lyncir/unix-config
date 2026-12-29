@@ -1,0 +1,46 @@
+# 主屏顶栏：时间、快捷按钮、系统监控、音乐、托盘。每列占 1 像素。
+EwmhBaseStruts screen $[infostore.panel_monitor] 0 0 $[infostore.panel_height] 0
+
+DestroyModuleConfig MainPanel:*
+*MainPanel: Geometry $[infostore.panel_width]x$[infostore.panel_height]+0+0@$[infostore.panel_monitor]
+*MainPanel: Rows 1
+*MainPanel: Columns $[infostore.panel_width]
+*MainPanel: Colorset 23
+*MainPanel: ActiveColorset 6
+*MainPanel: Frame 0
+*MainPanel: Padding 2 2
+
+# NoHints 让外层窗口适应面板，脚本按传入的高度、字号和列宽调整内部控件。
+*MainPanel: ($[infostore.clock_width]x1, Padding 0 0, Swallow(NoHints) DateTime \
+    'Module FvwmScript $[FVWM_USERDIR]/fvwmscripts/DateTime $[infostore.panel_args]')
+*MainPanel: (10x1, Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon terminal.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec $[infostore.terminal] &', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon firefox.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec firefox &', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon libreoffice.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec libreoffice &', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon keepassx.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec keepassxc &', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon dbeaver.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec dbeaver &', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon dingtalk.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec /opt/apps/com.alibabainc.dingtalk/files/Elevator.sh &', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon wechat.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec wechat &', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon xmind.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec cd /opt/xmind8/XMind_amd64; ./XMind &', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon ardm.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec /opt/ardm.bin --no-sandbox &', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon vivaldi.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec vivaldi &', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon stretchly.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec stretchly &', Frame 0)
+
+# CPU、内存、根分区使用率、网速
+*MainPanel: ($[infostore.meter_gap]x1, Frame 0)
+*MainPanel: ($[infostore.meter_width]x1, Padding 0 0, Swallow(NoHints) LoadMeter \
+    'Module FvwmScript $[FVWM_USERDIR]/fvwmscripts/LoadMeter $[infostore.panel_args]')
+
+# 音乐控制、曲名和进度
+*MainPanel: ($[infostore.music_gap]x1, Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon player_rew.png Action(Mouse 1) 'Exec exec echo -e "previous\\nclose"|nc 127.0.0.1 6600', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon player_stop.png Action(Mouse 1) 'Exec exec echo -e "stop\\nclose"|nc 127.0.0.1 6600', Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon player_play.png Action(Mouse 1) `Exec exec mpc status|grep -q '\[playing\]\|\[paused\]' && mpc -h 127.0.0.1 -p 6600 toggle || mpc -h 127.0.0.1 -p 6600 play`, Frame 0)
+*MainPanel: ($[infostore.panel_height]x1, Icon player_fwd.png Action(Mouse 1) 'Exec exec echo -e "next\\nclose"|nc 127.0.0.1 6600', Frame 0)
+*MainPanel: ($[infostore.song_width]x1, Padding 0 0, Swallow(NoHints) MpdSongInfo \
+    'Module FvwmScript $[FVWM_USERDIR]/fvwmscripts/MpdSongInfo $[infostore.panel_args]')
+
+# 托盘从右边缘定位，吸收分配间隔时的舍入误差。
+Test (x stalonetray) *MainPanel: ($[infostore.tray_width]x1-0+0, Padding 0 0, Swallow(NoClose,UseOld) stalonetray \
+    'Exec exec stalonetray --config "$[FVWM_USERDIR]/stalonetrayrc" --slot-size $[infostore.panel_height] --icon-size $[infostore.panel_icon]')
+Module FvwmButtons MainPanel

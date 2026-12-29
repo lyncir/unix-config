@@ -1,51 +1,52 @@
 WindowTitle {LoadMeter}
-WindowSize  570 36
-Font "xft:Sans:style=Bold:size=9" 
+WindowSize  624 36
+Font "xft:Sans:style=Bold:size=9"
 
 Init
  Begin
-  Set $cpu_load = (GetOutput {exec ~/.fvwm/scripts/cpu_load.sh} 1 -1) 
-  Set $mem_usage= (GetOutput {exec ~/.fvwm/scripts/mem_usage.sh} 1 -1) 
-  Set $net_speed = (GetOutput {exec ~/.fvwm/scripts/net_speed.sh} 1 -1) 
+  If (GetScriptArgument 1) <> {} Then
+  Begin
+   Set $Height = (GetScriptArgument 1)
+   Set $Font = {xft:Sans:style=Bold:size=} (GetScriptArgument 2)
+   Set $Unit = (GetScriptArgument 3)
+   ChangeFont 1 $Font
+   ChangeFont 2 $Font
+   ChangeFont 3 $Font
+   ChangeFont 4 $Font
+   ChangeSize 1 (Mult 10 $Unit) $Height
+   ChangePosition 2 (Mult 10 $Unit) 0
+   ChangeSize 2 (Mult 12 $Unit) $Height
+   ChangePosition 3 (Mult 22 $Unit) 0
+   ChangeSize 3 (Mult 8 $Unit) $Height
+   ChangePosition 4 (Mult 30 $Unit) 0
+   ChangeSize 4 (Mult 22 $Unit) $Height
+  End
 
-  ChangeTitle 1 $cpu_load
-  ChangeTitle 2 $mem_usage
-  ChangeTitle 3 $net_speed
+  Set $RootTick = 0
+  # 消息 1 让各控件读取并显示当前值。
+  SendSignal 1 1
+  SendSignal 2 1
+  SendSignal 3 1
+  SendSignal 4 1
  End
 
 PeriodicTasks
- Begin 
-  If (RemainderOfDiv (GetTime) 1)==0 Then
+ Begin
+  SendSignal 1 1
+  SendSignal 2 1
+  # 根分区使用率每 10 个周期刷新一次，避免周期略超 1 秒时跳过取余时刻。
+  Set $RootTick = (Add $RootTick 1)
+  If $RootTick >= 10 Then
   Begin
-    Set $cpu_load = (GetOutput {exec ~/.fvwm/scripts/cpu_load.sh} 1 -1) 
-    Set $mem_usage= (GetOutput {exec ~/.fvwm/scripts/mem_usage.sh} 1 -1) 
-    Set $net_speed = (GetOutput {exec ~/.fvwm/scripts/net_speed.sh} 1 -1) 
-
-    ChangeTitle 1 $cpu_load
-    ChangeTitle 2 $mem_usage
-    ChangeTitle 3 $net_speed
+   SendSignal 3 1
+   Set $RootTick = 0
   End
+  SendSignal 4 1
  End
 
 Widget 1
 Property
  Position 0 0
- Size 100 36
- Font "xft:Sans:style=Bold:size=8"
- Type ItemDraw
- Flags NoReliefString
- Title {}
-Main
- Case message of
-  SingleClic :
-  Begin
-  End
-End
-
-
-Widget 2
-Property
- Position 120 0
  Size 120 36
  Font "xft:Sans:style=Bold:size=8"
  Type ItemDraw
@@ -53,23 +54,59 @@ Property
  Title {}
 Main
  Case message of
-  SingleClic :
-  Begin
-  End
+   1 :
+   Begin
+    ChangeTitle 1 (GetOutput {exec ~/.fvwm/scripts/cpu_load.sh} 1 -1)
+   End
 End
 
 
-Widget 3
+Widget 2
 Property
- Position 260 0
- Size 160 36
+ Position 120 0
+ Size 144 36
  Font "xft:Sans:style=Bold:size=8"
  Type ItemDraw
  Flags NoReliefString
  Title {}
 Main
  Case message of
-  SingleClic :
-  Begin
-  End
+   1 :
+   Begin
+    ChangeTitle 2 (GetOutput {exec ~/.fvwm/scripts/mem_usage.sh} 1 -1)
+   End
+End
+
+
+Widget 3
+Property
+ Position 264 0
+ Size 96 36
+ Font "xft:Sans:style=Bold:size=8"
+ Type ItemDraw
+ Flags NoReliefString
+ Title {}
+Main
+ Case message of
+   1 :
+   Begin
+    ChangeTitle 3 (GetOutput {exec ~/.fvwm/scripts/root_usage.sh} 1 -1)
+   End
+End
+
+
+Widget 4
+Property
+ Position 360 0
+ Size 264 36
+ Font "xft:Sans:style=Bold:size=8"
+ Type ItemDraw
+ Flags NoReliefString
+ Title {}
+Main
+ Case message of
+   1 :
+   Begin
+    ChangeTitle 4 (GetOutput {exec ~/.fvwm/scripts/net_speed.sh} 1 -1)
+   End
 End

@@ -22,10 +22,6 @@
 # 设置默认终端 urxvt
 InfoStoreAdd terminal urxvt
 
-# 设置环境变量
-InfoStoreAdd panel_height 36
-InfoStoreAdd fvwm_icon_size 32x32
-
 # Icon指定图标时自动搜索的路径
 ImagePath $[FVWM_USERDIR]/icons:$[FVWM_USERDIR]/images:+
 
@@ -64,7 +60,7 @@ AddToFunc	StartFunction
 # 页面
 + I Module FvwmPager *
 # 面板
-+ I Module FvwmButtons MainPanel
++ I CheckMainPanel
 
 # 启动程序
 # 切换按键 Caps<=>Ctrl Alt<=>Win
@@ -178,9 +174,6 @@ Style "*" ResizeOpaque, SnapAttraction 10 SameType ScreenAll, SnapGrid
 # See http://fvwm.org/documentation/faq/#why-do-numlock-capslock-and-scrolllock-interfere-with-clicktofocus-andor-my-mouse-bindings
 IgnoreModifiers L25
 
-# EwmhBaseStruts [screen name] [left] [right] [top] [bottom]
-# 设置屏幕边缘保留空间,最大化时被使用 L,R,T,B
-EwmhBaseStruts screen $[monitor.primary] 0 0 $[infostore.panel_height] 0
 # 修复urxvt最大化时底部缝隙
 Style "urxvt" ResizeHintOverride
 
@@ -304,62 +297,42 @@ ButtonStyle 2 - MwmDecorMax
 ButtonStyle 4 - MwmDecorMin
 
 
-# 面板
-# ---------------------------------------------------------
-# |Time| | | |          |cpu|mem|fan|net|             |stray|
-# ---------------------------------------------------------
-#      Buttons             Monitor
-DestroyModuleConfig MainPanel:*
-# 高24,屏幕的宽,左上角
-*MainPanel: Geometry $[monitor.$[monitor.primary].width]x$[infostore.panel_height]+0+0
-# 一行,和屏幕一样宽,这样每格就是1px
-*MainPanel: Rows 1
-*MainPanel: Columns $[monitor.$[monitor.primary].width]
-# 颜色
-*MainPanel: Colorset 23
-*MainPanel: ActiveColorset 6
-# 字体
-*MainPanel: Font "xft:Sans:size=10:bold:antialias=True"
-*MainPanel: Frame 0
-# 填充
-*MainPanel: Padding 2 2
+# FVWM3 1.1.1 仅改变分辨率时可能只广播 config_info。合并重复通知再读取主屏。
+DestroyFunc RandRFunc
+AddToFunc RandRFunc
++ I Deschedule 3100
++ I Schedule 200 3100 CheckMainPanel
 
-# 左侧
-# 时间脚本内有宽高设定 123
-*MainPanel: (300x1, Swallow DateTime 'Module FvwmScript $[FVWM_USERDIR]/fvwmscripts/DateTime', Frame 0)
-# 空白 10
-*MainPanel: (10x1, Frame 0)
-# 快捷按钮
-*MainPanel: ($[infostore.panel_height]x1, Icon terminal.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec $[infostore.terminal] &', Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon firefox.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec firefox &', Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon libreoffice.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec libreoffice &', Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon keepassx.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec keepassxc &', Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon dbeaver.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec dbeaver &', Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon dingtalk.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec /opt/apps/com.alibabainc.dingtalk/files/Elevator.sh &', Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon wechat.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec wechat &', Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon xmind.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec cd /opt/xmind8/XMind_amd64; ./XMind &', Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon ardm.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec /opt/ardm.bin --no-sandbox &', Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon vivaldi.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec vivaldi &', Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon stretchly.svg:$[infostore.fvwm_icon_size], Action(Mouse 1) 'Exec stretchly &', Frame 0)
+DestroyFunc CheckMainPanel
+AddToFunc CheckMainPanel
++ I PipeRead 'sh "$[FVWM_USERDIR]/scripts/panel_layout.sh" --monitor'
 
-# 中间
-*MainPanel: (764x1, Frame 0)
-*MainPanel: (150x1, Swallow LoadMeter 'Module FvwmScript $[FVWM_USERDIR]/fvwmscripts/LoadMeter', Frame 0)
+# 参数：主屏名称、几何尺寸、像素宽度
+DestroyFunc UpdateMainPanel
+AddToFunc UpdateMainPanel
++ I Test (EnvMatch infostore.panel_geometry $0:$1) Break 1
++ I InfoStoreRemove panel_geometry
+# 通知旧面板正常退出，等它释放托盘后再按新尺寸加载。
++ I All (MainPanel, FvwmButtons) Delete
++ I TestRc (Match) RandRFunc
++ I TestRc (Match) Break 1
++ I InfoStoreRemove panel_width
++ I PipeRead 'sh "$[FVWM_USERDIR]/scripts/panel_layout.sh" $2'
++ I Test (!EnvIsSet infostore.panel_width) Break 1
++ I Test (x stalonetray) All (stalonetray, Sticky) CheckTrayHeight
++ I Test (EnvIsSet infostore.panel_monitor, !EnvMatch infostore.panel_monitor $0) \
+    EwmhBaseStruts screen $[infostore.panel_monitor] 0 0 0 0
++ I InfoStoreAdd panel_monitor $0
++ I InfoStoreAdd panel_geometry $0:$1
++ I Read MainPanel
 
-# 音乐 
-# ---------------------------------------------------------
-# | << | 口 | i> | >> | title | second
-# ---------------------------------------------------------
-*MainPanel: (300x1, Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon player_rew.png Action(Mouse 1) 'Exec exec echo -e "previous\\nclose"|nc 127.0.0.1 6600', Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon player_stop.png Action(Mouse 1) 'Exec exec echo -e "stop\\nclose"|nc 127.0.0.1 6600', Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon player_play.png Action(Mouse 1) `Exec exec mpc status|grep -q '\[playing\]\|\[paused\]' && mpc -h 127.0.0.1 -p 6600 toggle || mpc -h 127.0.0.1 -p 6600 play`, Frame 0)
-*MainPanel: ($[infostore.panel_height]x1, Icon player_fwd.png Action(Mouse 1) 'Exec exec echo -e "next\\nclose"|nc 127.0.0.1 6600', Frame 0)
-*MainPanel: (500x1, Swallow MpdSongInfo 'Module FvwmScript $[FVWM_USERDIR]/fvwmscripts/MpdSongInfo', Frame 0)
-
-# 右侧 图标尺寸为24,最多放10个图标,那么就是24x10=240宽
-*MainPanel: (900x1, Frame 0)
-Test (x stalonetray) *MainPanel: (360x1, Swallow(NoClose,UseOld) stalonetray 'Exec exec stalonetray --config "$[FVWM_USERDIR]/stalonetrayrc"', Frame 0)
+# 同一档位保留原托盘；跨档时退出本次更新，等旧托盘关闭再建面板。
+DestroyFunc CheckTrayHeight
+AddToFunc CheckTrayHeight
++ I Test (EnvMatch infostore.panel_height $[cw.height]) Break 1
++ I Delete
++ I RandRFunc
++ I Break 2
 
 
 #######
@@ -389,6 +362,7 @@ DestroyModuleConfig FvwmPager: *
 DestroyModuleConfig 		FE-StartMoved: *
 *FE-StartMoved: 			Cmd Function
 *FE-StartMoved: 			add_window StartMoved
+*FE-StartMoved: 			config_info RandRFunc
 	
 Module FvwmEvent 			FE-StartMoved
 

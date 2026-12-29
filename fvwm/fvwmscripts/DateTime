@@ -4,6 +4,13 @@ Font "xft:Sans:style=Bold:size=9"
 
 Init
  Begin
+  If (GetScriptArgument 1) <> {} Then
+  Begin
+   Set $Font = {xft:Sans:style=Bold:size=} (GetScriptArgument 2)
+   ChangeFont 1 $Font
+   ChangeSize 1 (Mult 25 (GetScriptArgument 3)) (GetScriptArgument 1)
+  End
+
   Set $DateCmd = {exec date "+%a %m/%d %H:%M:%S"}
   ChangeTitle 1 (GetOutput $DateCmd 1 -1)
  End

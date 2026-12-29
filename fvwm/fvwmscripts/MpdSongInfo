@@ -1,10 +1,22 @@
 WindowTitle {MpdSongInfo}
-WindowSize 400 24
+WindowSize 360 36
 Font "xft:Sans:style=Roman:size=8" 
 
 
 Init
  Begin
+  If (GetScriptArgument 1) <> {} Then
+  Begin
+   Set $Height = (GetScriptArgument 1)
+   Set $Font = {xft:Sans:style=Bold:size=} (GetScriptArgument 2)
+   Set $Unit = (GetScriptArgument 3)
+   ChangeFont 1 $Font
+   ChangeFont 2 $Font
+   ChangeSize 1 (Mult 25 $Unit) $Height
+   ChangePosition 2 (Mult 25 $Unit) 0
+   ChangeSize 2 (Mult 5 $Unit) $Height
+  End
+
   Set $song = (GetOutput {exec mpc current} 1 -1)
   Set $pos = (GetOutput {exec mpc} 2 4)
 
@@ -31,7 +43,7 @@ PeriodicTasks
 Widget 1
 Property
  Position 0 0
- Size 200 24
+ Size 300 36
  Type ItemDraw
  Flags NoReliefString
  Title {}
@@ -44,8 +56,8 @@ End
 
 Widget 2
 Property
- Position 220 0
- Size 50 24
+ Position 300 0
+ Size 60 36
  Type ItemDraw
  Flags NoReliefString
  Title {}
